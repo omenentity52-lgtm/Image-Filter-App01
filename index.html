@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Filter App</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h2>🖼️ Image Filter App</h2>
+
+    <input type="file" id="upload" accept="image/*">
+
+    <div class="buttons">
+        <button onclick="applyFilter('sepia(100%)')">Sepia</button>
+        <button onclick="applyFilter('blur(5px)')">Blur</button>
+        <button onclick="applyFilter('brightness(150%)')">Brighten</button>
+        <button onclick="applyFilter('none')">Reset</button>
+        <button onclick="downloadImage()">Download</button>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+</div>
+
+<script>
+const upload = document.getElementById('upload');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let img = new Image();
+
+upload.addEventListener('change', function (e) {
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+
+        img.onload = function () {
+
+            const maxWidth = 700;
+            const scale = Math.min(maxWidth / img.width, 1);
+
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+
+            ctx.filter = "none";
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+
+        img.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+function applyFilter(filter) {
+
+    if (!img.src) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.filter = filter;
+
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+}
+
+function downloadImage() {
+
+    const link = document.createElement('a');
+
+    link.download = "filtered-image.png";
+
+    link.href = canvas.toDataURL("image/png");
+
+    link.click();
+}
+</script>
+
+</body>
+</html>
